@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Local data & environment
+.env
+.env.*
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+test-results/
+playwright-report/
+screenshots/
+*.log
+
+# Packaged Windows app (PyInstaller) — rebuild with scripts/build_exe.ps1
+build/
+dist/

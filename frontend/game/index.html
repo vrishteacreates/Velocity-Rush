@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05060d" />
+  <meta name="description" content="Velocity Rush — server-authoritative multiplayer arcade racing. Pick your car, master the circuit, chase the pack." />
+  <title>Velocity Rush — Multiplayer Arcade Racing</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<div id="app" class="app">
+  <!-- Ambient background -->
+  <div class="bg-fx" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-orb orb-a"></div>
+    <div class="bg-orb orb-b"></div>
+    <div class="bg-orb orb-c"></div>
+    <div class="bg-scan"></div>
+    <div class="speed-lines">
+      <span style="--d:0s;--y:18%"></span><span style="--d:1.2s;--y:31%"></span>
+      <span style="--d:2.1s;--y:62%"></span><span style="--d:.6s;--y:79%"></span>
+      <span style="--d:1.8s;--y:8%"></span><span style="--d:2.8s;--y:48%"></span>
+    </div>
+  </div>
+
+  <!-- Top navigation -->
+  <header class="topbar" id="topbar">
+    <button class="brand" type="button" data-nav="home" aria-label="Velocity Rush home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 48" role="img">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#27e6ff"/><stop offset=".52" stop-color="#8e5cff"/><stop offset="1" stop-color="#ff7a1a"/>
+            </linearGradient>
+          </defs>
+          <path d="M7 7h13l12 24 6-12h-8l5-12h19L34 45h-9z" fill="url(#brandGrad)"/>
+          <path d="M2 17h11M2 25h8M2 33h6" stroke="#ff8a1a" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>VELOCITY</strong><em>RUSH</em></span>
+    </button>
+
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <button type="button" data-nav="home" class="nav-btn active">Home</button>
+      <button type="button" data-nav="lobby" class="nav-btn" id="nav-lobby">Lobby<span class="nav-dot hidden" id="nav-room-dot"></span></button>
+      <button type="button" data-nav="garage" class="nav-btn">Garage</button>
+      <button type="button" data-nav="tracks" class="nav-btn">Circuits</button>
+      <button type="button" data-nav="leaderboard" class="nav-btn">Leaderboard</button>
+      <button type="button" data-nav="howto" class="nav-btn">How to Play</button>
+      <button type="button" data-nav="settings" class="nav-btn">Settings</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="server-pill is-connecting" id="server-pill" title="Realtime server status">
+        <span class="dot"></span><span id="server-pill-text">CONNECTING</span>
+      </div>
+      <button type="button" class="icon-btn" id="sound-toggle" data-action="toggle-sound" aria-label="Toggle sound" title="Toggle sound">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path id="sound-wave" d="M16 8.5c1.4 1.6 1.4 5.4 0 7M18.6 6c2.8 3.2 2.8 8.8 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="driver-chip" data-nav="garage" title="Open garage">
+        <span class="driver-dot" id="driver-dot"></span>
+        <span class="driver-chip-name" id="driver-chip-name">Racer</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="screens" class="screens">
+    <!-- ============================= HOME ============================= -->
+    <section class="view active" id="view-home" data-view="home">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> SERVER-AUTHORITATIVE ARCADE RACING</div>
+          <h1 class="hero-title" aria-label="Velocity Rush">
+            <span class="hero-title-top">VELOCITY</span>
+            <span class="hero-title-bottom" data-text="RUSH">RUSH</span>
+          </h1>
+          <p class="hero-sub">Six machines. Three neon circuits. Zero excuses. Race up to eight real drivers in real time, or take on the AI pack in a full-throttle practice session.</p>
+          <div class="hero-cta">
+            <button type="button" class="btn btn-primary btn-xl" data-action="quick-practice">
+              <span class="btn-icon">▶</span> PRACTICE VS AI
+            </button>
+            <button type="button" class="btn btn-blue btn-xl" data-nav="lobby">
+              <span class="btn-icon">⚑</span> MULTIPLAYER
+            </button>
+            <button type="button" class="btn btn-ghost btn-xl" data-nav="garage">ENTER GARAGE</button>
+          </div>
+          <div class="hero-meta">
+            <div class="meta-item"><span class="meta-label">MACHINES</span><span class="meta-val">06</span></div>
+            <div class="meta-item"><span class="meta-label">CIRCUITS</span><span class="meta-val">03</span></div>
+            <div class="meta-item"><span class="meta-label">GRID</span><span class="meta-val">2–8</span></div>
+            <div class="meta-item"><span class="meta-label">PING</span><span class="meta-val" id="home-ping">— ms</span></div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-canvas-wrap">
+            <canvas id="hero-canvas" aria-label="Featured Velocity Rush car"></canvas>
+            <div class="hero-tag hero-tag-top"><span class="tag-dot"></span><div><small>FEATURED MACHINE</small><strong id="hero-car-name">Vortex GT</strong></div></div>
+            <div class="hero-tag hero-tag-bottom"><span class="tag-stat" id="hero-car-speed">276</span><small>TOP SPEED KM/H</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <article class="glass-card mode-card" data-nav="lobby" role="button" tabindex="0">
+          <div class="card-kicker"><span class="kicker-num">01</span> MULTIPLAYER</div>
+          <h3>CREATE A ROOM.<br/>CALL YOUR RIVALS.</h3>
+          <p>Open a private lobby for 2–8 drivers, share the invite link, ready up and let the host drop the flag. Every car is synced by the server in real time.</p>
+          <div class="card-link">ENTER MULTIPLAYER LOBBY <span>→</span></div>
+          <div class="mode-card-glow blue"></div>
+        </article>
+        <article class="glass-card mode-card orange" data-action="quick-practice" role="button" tabindex="0">
+          <div class="card-kicker"><span class="kicker-num">02</span> SINGLE PLAYER</div>
+          <h3>PRACTICE.<br/>BEAT THE AI PACK.</h3>
+          <p>Jump straight onto the grid with five AI rivals. Learn the racing line, tune your nitro timing and set a lap benchmark for the leaderboard.</p>
+          <div class="card-link">START PRACTICE RUN <span>→</span></div>
+          <div class="mode-card-glow orange"></div>
+        </article>
+        <article class="glass-card featured-track-card">
+          <div class="card-kicker"><span class="kicker-num">03</span> FEATURED CIRCUIT</div>
+          <div class="featured-track-body">
+            <canvas id="home-track-canvas" aria-label="Featured circuit preview"></canvas>
+            <div class="featured-track-info">
+              <h3 id="featured-track-name">NEON HARBOR</h3>
+              <p id="featured-track-tagline">A flowing waterfront sweep under electric city lights.</p>
+              <div class="track-mini-stats">
+                <span id="featured-track-length">1.05 KM</span><span id="featured-track-diff">EASY</span><span>3 LAPS</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-nav="tracks">ALL CIRCUITS</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <footer class="home-footer">
+        <span>VELOCITY RUSH <b>v1.0</b></span><span class="dot-sep">•</span>
+        <span>Server-authoritative 60 Hz simulation</span><span class="dot-sep">•</span>
+        <span>Press <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to drive · <kbd>SPACE</kbd> for nitro</span>
+      </footer>
+    </section>
+
+    <!-- ============================= LOBBY ============================= -->
+    <section class="view" id="view-lobby" data-view="lobby">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> MULTIPLAYER</div>
+          <h2 class="section-title">RACE <span class="grad-blue">LOBBY</span></h2>
+        </div>
+        <p class="section-desc">Create a private room or enter a code to join your rivals. Rooms hold up to 8 real drivers.</p>
+      </div>
+
+      <!-- Join / create panel (only when not in a room) -->
+      <div id="lobby-entry">
+        <div id="invite-banner" class="invite-banner hidden">
+          <div><small>YOU'VE BEEN INVITED TO ROOM</small><strong id="invite-banner-code">------</strong></div>
+          <span>Enter a driver name and hit Join Room.</span>
+        </div>
+        <div class="lobby-entry-grid">
+          <article class="glass-card lobby-action-card">
+            <div class="card-kicker">HOST A RACE</div>
+            <h3>CREATE ROOM</h3>
+            <p>You'll be the host: pick the circuit, set the lap count and start when everyone is ready.</p>
+            <div class="entry-driver">
+              <canvas class="entry-car-canvas" id="create-car-canvas" width="160" height="92"></canvas>
+              <div>
+                <label class="field-label" for="lobby-name-input">DRIVER NAME</label>
+                <input class="text-input" id="lobby-name-input" type="text" maxlength="16" autocomplete="nickname" placeholder="Your driver name" />
+                <div class="entry-loadout" id="create-loadout">Vortex GT · Cryo Blue</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg btn-block" id="create-room-btn" data-action="create-room">CREATE ROOM <span>→</span></button>
+          </article>
+
+          <article class="glass-card lobby-action-card blue">
+            <div class="card-kicker">JOIN THE GRID</div>
+            <h3>JOIN ROOM</h3>
+            <p>Got a room code from a friend? Enter the 6-character code from their invite link.</p>
+            <div class="entry-driver">
+              <canvas class="entry-car-canvas" id="join-car-canvas" width="160" height="92"></canvas>
+              <div class="join-fields">
+                <label class="field-label" for="join-code-input">ROOM CODE</label>
+                <input class="text-input code-input" id="join-code-input" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" />
+                <div class="entry-loadout" id="join-loadout">Racing as <b id="join-driver-name">Racer</b></div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-blue btn-lg btn-block" id="join-room-btn" data-action="join-room">JOIN ROOM <span>→</span></button>
+          </article>
+        </div>
+        <div class="lobby-tips">
+          <span><b>2–8</b> real drivers</span><span><b>Invite link</b> works on any device</span><span><b>Reconnect</b> within 25s if your connection drops</span>
+        </div>
+      </div>
+
+      <!-- Live room -->
+      <div id="lobby-room" class="hidden">
+        <div class="glass-card lobby-room-card">
+          <div class="lobby-room-head">
+            <div class="room-code-block">
+              <span class="field-label">ROOM CODE</span>
+              <div class="room-code-row"><strong id="room-code-display">------</strong><button type="button" class="mini-btn" id="copy-code-btn">COPY</button></div>
+              <span class="room-role" id="room-role-label">HOST</span>
+            </div>
+            <div class="invite-block">
+              <span class="field-label">INVITE LINK</span>
+              <div class="invite-row">
+                <input class="text-input invite-input" id="invite-link-input" type="text" readonly aria-label="Invite link" />
+                <button type="button" class="btn btn-blue btn-sm" id="copy-invite-btn">COPY LINK</button>
+                <button type="button" class="btn btn-ghost btn-sm hidden" id="share-invite-btn">SHARE</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lobby-config">
+            <div class="config-item">
+              <label class="field-label" for="lobby-track-select">CIRCUIT</label>
+              <select class="select-input" id="lobby-track-select"></select>
+            </div>
+            <div class="config-item narrow">
+              <label class="field-label" for="lobby-laps-select">LAPS</label>
+              <select class="select-input" id="lobby-laps-select">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="config-preview"><canvas id="lobby-track-preview" width="220" height="118" aria-label="Selected circuit preview"></canvas></div>
+            <div class="config-note" id="lobby-config-note">Only the host can change circuit settings.</div>
+          </div>
+
+          <div class="lobby-players-head">
+            <span class="field-label">GRID — <b id="lobby-player-count">1</b>/8 DRIVERS</span>
+            <span class="lobby-hint" id="lobby-hint">Share the link, then ready up.</span>
+          </div>
+          <div class="lobby-players" id="lobby-players"></div>
+
+          <div class="lobby-actions">
+            <button type="button" class="btn btn-ghost" id="leave-room-btn" data-action="leave-room">← LEAVE ROOM</button>
+            <div class="lobby-actions-right">
+              <button type="button" class="btn btn-ready" id="ready-btn" data-action="toggle-ready"><span class="ready-check">✓</span> <span id="ready-btn-label">I'M READY</span></button>
+              <button type="button" class="btn btn-primary btn-lg" id="start-race-btn" data-action="start-race">START RACE <span>→</span></button>
+            </div>
+          </div>
+          <div class="lobby-status-line" id="lobby-status-line">Waiting for drivers…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= GARAGE ============================= -->
+    <section class="view" id="view-garage" data-view="garage">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> DRIVER SETUP</div>
+          <h2 class="section-title">THE <span class="grad-orange">GARAGE</span></h2>
+        </div>
+        <p class="section-desc">Choose your machine, paint and driver name. Every car has its own feel on the server physics.</p>
+      </div>
+
+      <div class="garage-layout">
+        <aside class="glass-card garage-showcase">
+          <div class="showcase-stage"><canvas id="garage-preview-canvas" aria-label="Selected car preview"></canvas></div>
+          <div class="showcase-info">
+            <div class="showcase-manufacturer" id="garage-manufacturer">AETHER MOTORS</div>
+            <h3 id="garage-car-name">VORTEX GT</h3>
+            <p id="garage-car-tagline">Balanced grand tourer with a razor-sharp front end.</p>
+          </div>
+          <div class="stats-list" id="garage-stats">
+            <div class="stat-row"><span>TOP SPEED</span><div class="stat-bar"><i id="stat-speed"></i></div><b id="stat-speed-val">7</b></div>
+            <div class="stat-row"><span>ACCELERATION</span><div class="stat-bar"><i id="stat-accel"></i></div><b id="stat-accel-val">7</b></div>
+            <div class="stat-row"><span>HANDLING</span><div class="stat-bar"><i id="stat-handling"></i></div><b id="stat-handling-val">7</b></div>
+            <div class="stat-row"><span>NITRO</span><div class="stat-bar orange"><i id="stat-nitro"></i></div><b id="stat-nitro-val">7</b></div>
+          </div>
+          <div class="paint-picker">
+            <span class="field-label">PAINT — <b id="garage-color-name">CRYO BLUE</b></span>
+            <div class="swatches" id="garage-swatches"></div>
+          </div>
+          <div class="garage-name-row">
+            <div class="grow">
+              <label class="field-label" for="garage-name-input">DRIVER NAME</label>
+              <input class="text-input" id="garage-name-input" type="text" maxlength="16" autocomplete="nickname" placeholder="Your driver name" />
+            </div>
+            <div class="garage-lock-note" id="garage-lock-note"></div>
+          </div>
+        </aside>
+
+        <div class="garage-grid" id="garage-grid"><!-- car cards injected --></div>
+      </div>
+    </section>
+
+    <!-- ============================= TRACKS ============================= -->
+    <section class="view" id="view-tracks" data-view="tracks">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> WORLD TOUR</div>
+          <h2 class="section-title">CHOOSE YOUR <span class="grad-blue">CIRCUIT</span></h2>
+        </div>
+        <p class="section-desc">Three original layouts, each with its own surface, atmosphere and rhythm. Three laps is the default race distance.</p>
+      </div>
+      <div class="tracks-grid" id="tracks-grid"><!-- track cards injected --></div>
+      <div class="track-tip glass-card">
+        <span class="tip-badge">PRO TIP</span>
+        <p>Nitro recharges automatically when you're not boosting. Save it for long straights, and brake <em>before</em> the apex — wall contact kills your momentum.</p>
+      </div>
+    </section>
+
+    <!-- ============================= LEADERBOARD ============================= -->
+    <section class="view" id="view-leaderboard" data-view="leaderboard">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> GLOBAL RANKINGS</div>
+          <h2 class="section-title">HALL OF <span class="grad-orange">SPEED</span></h2>
+        </div>
+        <p class="section-desc">Points are awarded for finishing: 10 for the win, 7 for P2, 5 for P3, then 3, 2 and 1. Solo and multiplayer races both count.</p>
+      </div>
+      <div class="lb-stats" id="lb-stats">
+        <div class="glass-card lb-stat"><span>TOTAL RACES</span><strong id="lb-stat-races">0</strong></div>
+        <div class="glass-card lb-stat"><span>REGISTERED DRIVERS</span><strong id="lb-stat-drivers">0</strong></div>
+        <div class="glass-card lb-stat"><span>FASTEST LAP</span><strong id="lb-stat-fastest">—</strong></div>
+        <div class="glass-card lb-stat"><span>MULTIPLAYER RACES</span><strong id="lb-stat-multi">0</strong></div>
+      </div>
+      <div class="lb-toolbar">
+        <div class="segmented" id="lb-mode-tabs">
+          <button type="button" class="seg-btn active" data-mode="">ALL MODES</button>
+          <button type="button" class="seg-btn" data-mode="multi">MULTIPLAYER</button>
+          <button type="button" class="seg-btn" data-mode="solo">PRACTICE</button>
+        </div>
+        <div class="lb-filters">
+          <select class="select-input" id="lb-track-filter" aria-label="Filter leaderboard by circuit"><option value="">ALL CIRCUITS</option></select>
+          <button type="button" class="btn btn-ghost btn-sm" id="lb-refresh-btn">↻ REFRESH</button>
+        </div>
+      </div>
+      <div class="lb-layout">
+        <div class="glass-card lb-table-card">
+          <div class="table-scroll">
+            <table class="data-table" id="lb-table">
+              <thead><tr><th>#</th><th>DRIVER</th><th>POINTS</th><th>RACES</th><th>WINS</th><th>BEST LAP</th><th>AVG FINISH</th></tr></thead>
+              <tbody id="lb-tbody"><tr><td colspan="7" class="table-empty">Loading leaderboard…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <aside class="glass-card lb-history-card">
+          <div class="card-kicker">RECENT RACES</div>
+          <h3>TRACK FEED</h3>
+          <div id="lb-history" class="history-list"><div class="table-empty">Loading recent races…</div></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================= HOW TO PLAY ============================= -->
+    <section class="view" id="view-howto" data-view="howto">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> DRIVER BRIEFING</div>
+          <h2 class="section-title">HOW TO <span class="grad-blue">PLAY</span></h2>
+        </div>
+        <p class="section-desc">Everything you need to go from rookie to road legend. The physics run on the server, so what you see is what everyone else sees.</p>
+      </div>
+
+      <div class="howto-grid">
+        <article class="glass-card howto-card">
+          <div class="card-kicker">01 — CONTROLS</div>
+          <h3>KEYBOARD</h3>
+          <div class="key-layout">
+            <div class="key-cluster">
+              <kbd class="key wide">W</kbd>
+              <div class="key-row"><kbd class="key">A</kbd><kbd class="key">S</kbd><kbd class="key">D</kbd></div>
+            </div>
+            <div class="key-cluster">
+              <kbd class="key wide">↑</kbd>
+              <div class="key-row"><kbd class="key">←</kbd><kbd class="key">↓</kbd><kbd class="key">→</kbd></div>
+            </div>
+            <div class="key-cluster single"><kbd class="key space">SPACE</kbd></div>
+          </div>
+          <ul class="rule-list">
+            <li><b>W / ↑</b><span>Accelerate</span></li>
+            <li><b>S / ↓</b><span>Brake, then reverse at low speed</span></li>
+            <li><b>A / ← &nbsp; D / →</b><span>Steer left / right</span></li>
+            <li><b>SPACE</b><span>Nitro boost while you have charge</span></li>
+          </ul>
+        </article>
+
+        <article class="glass-card howto-card purple">
+          <div class="card-kicker">02 — MOUSE</div>
+          <h3>MOUSE DRIVE</h3>
+          <div class="mouse-demo">
+            <div class="mouse-dial" aria-hidden="true">
+              <span class="md-nitro">▲ NITRO</span>
+              <span class="md-brake">▼ BRAKE</span>
+              <span class="md-left">◀</span>
+              <span class="md-right">▶</span>
+              <span class="md-gas">GAS</span>
+              <span class="md-knob"></span>
+            </div>
+            <ul class="rule-list compact">
+              <li><b>Hold the circle</b><span>Auto-throttle — hold during the countdown to launch on GO</span></li>
+              <li><b>Drag ◀ ▶</b><span>Steer left or right</span></li>
+              <li><b>Push ▲ up</b><span>Nitro boost while charge lasts</span></li>
+              <li><b>Pull ▼ down</b><span>Brake, then reverse</span></li>
+            </ul>
+          </div>
+          <p class="settings-note">No keyboard needed: the circle appears during every race on desktop and stays active through the countdown. Turn it off in Settings → Driving; touch screens keep the pedals.</p>
+        </article>
+
+        <article class="glass-card howto-card orange">
+          <div class="card-kicker">03 — TOUCH</div>
+          <h3>MOBILE CONTROLS</h3>
+          <div class="touch-demo">
+            <div class="touch-pad"><span class="touch-btn">◀</span><span class="touch-btn">▶</span></div>
+            <div class="touch-pad right"><span class="touch-btn small">BRK</span><span class="touch-btn nitro">N2O</span><span class="touch-btn gas">GAS</span></div>
+          </div>
+          <ul class="rule-list">
+            <li><b>Left thumb</b><span>Steer with ◀ ▶ buttons</span></li>
+            <li><b>Right thumb</b><span>GAS, BRK and N2O buttons</span></li>
+            <li><b>Multi-touch</b><span>Steer, throttle and boost together</span></li>
+            <li><b>Tip</b><span>Landscape gives you a wider view of the pack</span></li>
+          </ul>
+        </article>
+
+        <article class="glass-card howto-card wide">
+          <div class="card-kicker">04 — RACE FLOW</div>
+          <h3>FROM GRID TO FLAG</h3>
+          <ol class="step-list">
+            <li><b>Pick your machine</b><span>Visit the Garage and choose a car that suits your style.</span></li>
+            <li><b>Practice or host</b><span>Practice launches instantly with 5 AI rivals. Multiplayer rooms hold 2–8 real drivers.</span></li>
+            <li><b>Ready up</b><span>In a room, every connected driver presses Ready. The host then starts the race.</span></li>
+            <li><b>Countdown</b><span>Lights out after 3 seconds. Nitro works as soon as the race goes green.</span></li>
+            <li><b>Validate your laps</b><span>The server checks all 12 track sectors in order before counting a lap.</span></li>
+            <li><b>Take the flag</b><span>First across after the final lap wins. Points go to the leaderboard.</span></li>
+          </ol>
+        </article>
+
+        <article class="glass-card howto-card purple wide">
+          <div class="card-kicker">05 — RACE CRAFT</div>
+          <h3>WINNING EDGE</h3>
+          <ul class="rule-list tips">
+            <li><b>Brake early</b><span>Trail off the brake, turn in, then squeeze the throttle at the apex.</span></li>
+            <li><b>Protect your line</b><span>Two cars side by side will trade paint. Avoid the outside wall on exits.</span></li>
+            <li><b>Boost smart</b><span>Nitro raises top speed and acceleration. Use it on straights — not mid-hairpin.</span></li>
+            <li><b>Watch the grass</b><span>Dropping two wheels on the runoff costs speed fast. Keep it on the asphalt.</span></li>
+            <li><b>Stay connected</b><span>If your connection drops, the server safely brakes your car and holds your seat for 25 seconds.</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================= SETTINGS ============================= -->
+    <section class="view" id="view-settings" data-view="settings">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> SYSTEM</div>
+          <h2 class="section-title">SETTINGS &amp; <span class="grad-blue">DIAGNOSTICS</span></h2>
+        </div>
+        <p class="section-desc">Tune controls, audio and visuals for your device. Settings are stored locally on this device.</p>
+      </div>
+      <div class="settings-grid">
+        <article class="glass-card settings-card">
+          <div class="card-kicker">AUDIO</div>
+          <h3>SOUND</h3>
+          <label class="toggle-row"><span><b>Master sound</b><small>Engine, nitro, countdown and effects</small></span><input type="checkbox" id="set-sound" class="switch" /></label>
+          <label class="slider-row"><span><b>Volume</b><small id="set-volume-label">70%</small></span><input type="range" id="set-volume" min="0" max="100" step="5" value="70" /></label>
+          <p class="settings-note">Audio is synthesised live in your browser with the Web Audio API. No downloads needed. Click or tap once to unlock sound after opening the page.</p>
+        </article>
+
+        <article class="glass-card settings-card purple">
+          <div class="card-kicker">CONTROLS</div>
+          <h3>DRIVING</h3>
+          <label class="toggle-row"><span><b>Mouse steering circle</b><small>Drive with the mouse alone — hold the circle on screen and drag (hold during the countdown to launch on GO)</small></span><input type="checkbox" id="set-mouse" class="switch" /></label>
+          <ul class="rule-list compact mouse-rules">
+            <li><b>Hold + drag ◀ ▶</b><span>Auto-throttle and steer</span></li>
+            <li><b>Push ▲ up</b><span>Nitro boost</span></li>
+            <li><b>Pull ▼ down</b><span>Brake / reverse</span></li>
+          </ul>
+          <p class="settings-note">Keyboard keys keep working at any time. The circle is hidden on touch screens, which use the pedals instead.</p>
+        </article>
+
+        <article class="glass-card settings-card orange">
+          <div class="card-kicker">VISUALS</div>
+          <h3>GRAPHICS</h3>
+          <label class="select-line"><span><b>Quality</b><small>Higher quality adds glow and particle detail</small></span>
+            <select class="select-input" id="set-quality"><option value="high">High</option><option value="balanced">Balanced</option><option value="performance">Performance</option></select>
+          </label>
+          <label class="toggle-row"><span><b>Driver name tags</b><small>Show names above cars on track</small></span><input type="checkbox" id="set-names" class="switch" /></label>
+          <label class="toggle-row"><span><b>Screen shake</b><small>Impact and nitro camera feedback</small></span><input type="checkbox" id="set-shake" class="switch" /></label>
+          <label class="toggle-row"><span><b>Particles</b><small>Nitro flames, sparks, tyre smoke and dust</small></span><input type="checkbox" id="set-particles" class="switch" /></label>
+        </article>
+
+        <article class="glass-card settings-card">
+          <div class="card-kicker">CONNECTION</div>
+          <h3>SERVER LINK</h3>
+          <div class="diag-row"><span>Realtime server</span><b id="diag-server">—</b></div>
+          <div class="diag-row"><span>WebSocket state</span><b id="diag-ws">—</b></div>
+          <div class="diag-row"><span>Round-trip ping</span><b id="diag-ping">—</b></div>
+          <div class="diag-row"><span>Game mode</span><b id="diag-mode">—</b></div>
+          <div class="settings-actions">
+            <button type="button" class="btn btn-blue btn-sm" id="reconnect-btn">RECONNECT</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="reset-data-btn">RESET LOCAL DATA</button>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="quit-app-btn">QUIT DESKTOP APP</button>
+          </div>
+          <p class="settings-note">Gameplay runs on the server at 60 Hz; snapshots arrive at 30 Hz and are interpolated to your display's refresh rate.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================= RACE OVERLAY ============================= -->
+  <div id="race-root" class="race-root hidden" aria-live="off">
+    <canvas id="race-canvas"></canvas>
+    <div class="race-vignette"></div>
+
+    <!-- HUD -->
+    <div id="race-hud" class="race-hud">
+      <div class="hud-top-left">
+        <button type="button" class="race-exit-btn" id="race-exit-btn" title="Leave race" aria-label="Leave race">✕</button>
+        <div class="hud-pos glass-hud"><span class="hud-pos-label">POSITION</span><div><strong id="hud-pos">P1</strong><small>/ <span id="hud-pos-total">6</span></small></div></div>
+        <div class="hud-lap glass-hud"><span class="hud-pos-label">LAP</span><div><strong id="hud-lap">1</strong><small>/ <span id="hud-lap-total">3</span></small></div></div>
+      </div>
+      <div class="hud-top-center glass-hud">
+        <span class="hud-pos-label">RACE TIME</span>
+        <strong id="hud-time">0:00.00</strong>
+        <div class="hud-lap-times"><span>LAST <b id="hud-last-lap">—</b></span><span>BEST <b id="hud-best-lap">—</b></span></div>
+      </div>
+      <div class="hud-top-right">
+        <div class="hud-board glass-hud">
+          <span class="hud-pos-label">LIVE STANDINGS</span>
+          <ol id="hud-standings"></ol>
+        </div>
+      </div>
+
+      <div class="hud-bottom-left">
+        <div class="minimap-wrap glass-hud"><canvas id="minimap-canvas" width="220" height="138" aria-label="Circuit minimap"></canvas><span class="minimap-label" id="minimap-track-name">NEON HARBOR</span></div>
+        <div class="hud-track-tag glass-hud"><span class="track-tag-dot"></span><span id="hud-track-name">NEON HARBOR</span><span class="track-tag-mode" id="hud-mode-tag">PRACTICE</span></div>
+      </div>
+
+      <div class="hud-bottom-right">
+        <div class="speedo-wrap glass-hud">
+          <svg class="speedo-svg" viewBox="0 0 200 150" aria-hidden="true">
+            <defs>
+              <linearGradient id="speedoGrad" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stop-color="#27e6ff"/><stop offset=".55" stop-color="#8e5cff"/><stop offset="1" stop-color="#ff7a1a"/>
+              </linearGradient>
+            </defs>
+            <path class="speedo-track" d="M 28 128 A 76 76 0 1 1 172 128" />
+            <path class="speedo-fill" id="speedo-fill" d="M 28 128 A 76 76 0 1 1 172 128" />
+          </svg>
+          <div class="speedo-readout"><strong id="hud-speed">0</strong><span>KM/H</span></div>
+          <div class="speedo-gear" id="hud-boost-label">NITRO READY</div>
+        </div>
+        <div class="nitro-wrap glass-hud">
+          <div class="nitro-head"><span>NITRO</span><b id="hud-nitro-pct">100%</b></div>
+          <div class="nitro-bar"><i id="hud-nitro-fill"></i><span class="nitro-seg"></span><span class="nitro-seg"></span><span class="nitro-seg"></span></div>
+          <small>SPACE / N2O</small>
+        </div>
+      </div>
+
+      <div id="wrong-way" class="wrong-way hidden">↺ WRONG WAY</div>
+      <div id="race-banner" class="race-banner hidden"></div>
+      <div id="touch-controls" class="touch-controls" aria-hidden="true">
+        <div class="touch-steer">
+          <button type="button" class="touch-ctl" data-ctrl="left" aria-label="Steer left">◀</button>
+          <button type="button" class="touch-ctl" data-ctrl="right" aria-label="Steer right">▶</button>
+        </div>
+        <div class="touch-pedals">
+          <button type="button" class="touch-ctl brake" data-ctrl="down" aria-label="Brake">BRK</button>
+          <button type="button" class="touch-ctl nitro" data-ctrl="nitro" aria-label="Nitro">N2O</button>
+          <button type="button" class="touch-ctl gas" data-ctrl="up" aria-label="Accelerate">GAS</button>
+        </div>
+      </div>
+      <div id="mouse-pad" class="mouse-pad" role="application" aria-label="Mouse steering circle: hold and drag left or right to steer, push up for nitro, pull down to brake">
+        <span class="pad-label pad-nitro">▲ NITRO</span>
+        <span class="pad-label pad-brake">▼ BRAKE</span>
+        <span class="pad-arrow pad-left" aria-hidden="true">◀</span>
+        <span class="pad-arrow pad-right" aria-hidden="true">▶</span>
+        <span class="pad-label pad-gas">GAS</span>
+        <span class="pad-knob" id="mouse-pad-knob" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <!-- Countdown -->
+    <div id="countdown-overlay" class="countdown-overlay hidden">
+      <div class="start-lights" id="start-lights"><span></span><span></span><span></span></div>
+      <div class="countdown-number" id="countdown-number">3</div>
+      <div class="countdown-sub" id="countdown-sub">ENGINES READY</div>
+      <div class="countdown-keys" aria-hidden="true">
+        <span><kbd>W</kbd><kbd>↑</kbd> Gas</span>
+        <span><kbd>S</kbd><kbd>↓</kbd> Brake</span>
+        <span><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd> Steer</span>
+        <span><kbd class="hot">SPACE</kbd> Nitro</span>
+      </div>
+      <div class="countdown-mouse" aria-hidden="true"><span class="mouse-chip">MOUSE</span> Hold the circle now to launch at GO · drag ◀ ▶ to steer · push ▲ for nitro · pull ▼ to brake</div>
+    </div>
+
+    <!-- Connection overlay while reconnecting during race -->
+    <div id="reconnect-overlay" class="reconnect-overlay hidden">
+      <div class="spinner"></div>
+      <strong>RECONNECTING TO THE GRID…</strong>
+      <span>Holding your seat while the server link is restored.</span>
+    </div>
+
+    <!-- Results -->
+    <div id="results-overlay" class="results-overlay hidden">
+      <div class="results-panel glass-card">
+        <div class="results-head">
+          <div>
+            <div class="card-kicker" id="results-kicker">RACE COMPLETE</div>
+            <h2 id="results-title">CHECKERED FLAG</h2>
+            <p id="results-subtitle">Neon Harbor · 3 Laps</p>
+          </div>
+          <div class="results-place-badge" id="results-my-place"><small>YOUR FINISH</small><strong>P1</strong></div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table results-table">
+            <thead><tr><th>POS</th><th>DRIVER</th><th>TIME</th><th>BEST LAP</th><th>POINTS</th></tr></thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+        <div class="results-footer">
+          <div class="results-hint" id="results-hint">Host controls the next race.</div>
+          <div class="results-actions">
+            <button type="button" class="btn btn-ghost" id="results-leave-btn">LEAVE</button>
+            <button type="button" class="btn btn-blue" id="results-lobby-btn">BACK TO LOBBY</button>
+            <button type="button" class="btn btn-primary btn-lg" id="race-again-btn">RACE AGAIN <span>↻</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlays -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <!-- Boot screen -->
+  <div id="boot-screen" class="boot-screen">
+    <div class="boot-inner">
+      <div class="boot-logo">
+        <span class="logo-mark big" aria-hidden="true">
+          <svg viewBox="0 0 64 48"><path d="M7 7h13l12 24 6-12h-8l5-12h19L34 45h-9z" fill="url(#brandGrad)"/><path d="M2 17h11M2 25h8M2 33h6" stroke="#ff8a1a" stroke-width="3.2" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-text big"><strong>VELOCITY</strong><em>RUSH</em></span>
+      </div>
+      <div class="boot-bar"><i></i></div>
+      <div class="boot-text" id="boot-text">WARMING UP THE GRID…</div>
+      <button type="button" class="btn btn-blue hidden" id="boot-retry-btn">RETRY CONNECTION</button>
+    </div>
+  </div>
+</div>
+
+<script src="./vendor/three.min.js"></script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

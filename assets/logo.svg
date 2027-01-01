@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 140" width="560" height="140" role="img" aria-label="Velocity Rush">
+  <defs>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#27e6ff"/>
+      <stop offset="0.55" stop-color="#7c5cff"/>
+      <stop offset="1" stop-color="#ff7a1a"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f4f8ff"/>
+      <stop offset="0.62" stop-color="#b9e9ff"/>
+      <stop offset="1" stop-color="#ffb36b"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .word { font-family: 'Orbitron', 'Segoe UI', 'Arial Black', sans-serif; font-weight: 900; letter-spacing: 3px; }
+      .sub { font-family: 'Rajdhani', 'Segoe UI', sans-serif; font-weight: 700; letter-spacing: 7px; }
+    </style>
+  </defs>
+  <g transform="translate(6 10)">
+    <path d="M6 14h34l15 44 13-30h14L60 96H38z" fill="url(#mark)" filter="url(#soft)"/>
+    <path d="M74 20h46l-10 18H72z" fill="#27e6ff" opacity="0.92"/>
+    <path d="M80 48h36l-10 18H78z" fill="#9d5cff" opacity="0.92"/>
+    <path d="M86 76h24l-8 18H84z" fill="#ff7a1a" opacity="0.95"/>
+  </g>
+  <text x="150" y="78" class="word" font-size="46" fill="url(#word)">VELOCITY</text>
+  <text x="152" y="118" class="word" font-size="34" fill="#ff8a2a">RUSH</text>
+  <rect x="336" y="94" width="206" height="3" rx="1.5" fill="url(#mark)" opacity="0.85"/>
+  <text x="338" y="116" class="sub" font-size="15" fill="#8fa7cc">NEON ARCADE RACING</text>
+</svg>

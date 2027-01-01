@@ -1,0 +1,56 @@
+# Velocity Rush — Render Blueprint (free-tier friendly)
+#
+# Creates two Python web services in your Render account:
+#   1. velocity-rush-api : FastAPI + WebSocket race server + SQLite + standalone /game/ client
+#   2. velocity-rush-ui  : Streamlit command center that embeds the Canvas client as a component
+#
+# Deploy: push this repo to GitHub, then Render Dashboard -> New -> Blueprint -> pick the repo -> Apply.
+# Render automatically fills each service's RENDER_EXTERNAL_URL, so the two services find each other.
+services:
+  - type: web
+    name: velocity-rush-api
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      # SQLite file lives on the instance's ephemeral disk. It survives restarts
+      # and redeploys of the same instance but is reset when Render spins the
+      # free instance down after inactivity. See README "Persistence" for options.
+      - key: VELOCITY_DB_PATH
+        value: data/velocity_rush.db
+      # Invitation links point at the Streamlit UI (which forwards ?room=CODE to
+      # the embedded game). Remove this variable to link directly to /game/ on
+      # the API service instead, or set it to a custom domain.
+      - key: VELOCITY_PUBLIC_GAME_URL
+        fromService:
+          type: web
+          name: velocity-rush-ui
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: CORS_ORIGINS
+        value: "*"
+
+  - type: web
+    name: velocity-rush-ui
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: streamlit run streamlit_app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true --browser.gatherUsageStats false
+    healthCheckPath: /_stcore/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      # The Streamlit server and the browser iframe both use this URL to reach
+      # the game server. wss:// is derived automatically from https://.
+      - key: VELOCITY_API_URL
+        fromService:
+          type: web
+          name: velocity-rush-api
+          envVarKey: RENDER_EXTERNAL_URL
