@@ -268,6 +268,8 @@ python -m streamlit run streamlit_app.py --server.port 8501
 
 `dist\VelocityRush\VelocityRush.exe` is a self-contained **desktop app** for PCs **without Python**: it bundles the FastAPI game server, a native WebView2 window (pywebview + pythonnet), the Streamlit command center, the 3D/2D game client, the SQLite database layer and every dependency. It starts with **no console window** — just the game in its own native window.
 
+> **Download without building:** grab the latest `VelocityRush-*-windows-x64.zip` from the [Releases page](https://github.com/vrishteacreates/Velocity-Rush/releases/latest), unzip it, keep the `VelocityRush` folder together and run `VelocityRush.exe`.
+
 ### Run it
 
 1. Keep the **whole `dist\VelocityRush\` folder together** (`VelocityRush.exe` + `_internal\`). To move it to another PC or a USB stick, copy or zip the folder — the `.exe` alone will not start without `_internal\`.
