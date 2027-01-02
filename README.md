@@ -2,7 +2,7 @@
 
 A complete, server-authoritative multiplayer arcade racing game for the browser, built with **Python, FastAPI, WebSockets, Streamlit, HTML/CSS/JavaScript + Canvas + Three.js and SQLite**.
 
-Six cars, three neon-lit circuits, nitro boosts, AI opponents for solo practice, and private 2–8 player lobbies with shareable invite links — rendered from a **3D chase camera** (with an automatic 2D fallback) and wrapped in a premium dark neon-blue / purple / orange interface that works on desktop and mobile. Drive with the **keyboard, touch pedals, or the mouse alone** (hold + drag the on-screen steering circle). Ships as a **one-command Python launcher**, a **native desktop app** (its own window, no browser tabs or console) and a **standalone Windows `.exe`** that needs no Python install.
+Six cars, three neon-lit circuits, nitro boosts, AI opponents for solo practice, and private 2–8 player lobbies with shareable invite links — rendered from a **3D chase camera** (with an automatic 2D fallback) and wrapped in a premium dark neon-blue / purple / orange interface that works on desktop and mobile. Drive with the **keyboard, touch pedals, or the mouse alone** (hold + drag the on-screen steering circle). Ships as a **one-command Python launcher**, a **native desktop app** (its own window, no browser tabs or console), a **standalone Windows `.exe`** that needs no Python install, and a **standalone Android `.apk`** that runs the whole game offline on a phone.
 
 ---
 
@@ -13,19 +13,20 @@ Six cars, three neon-lit circuits, nitro boosts, AI opponents for solo practice,
 3. [Project structure](#project-structure)
 4. [Quick start (Windows PowerShell)](#quick-start-windows-powershell)
 5. [Standalone Windows app (.exe)](#standalone-windows-app-exe)
-6. [How to play](#how-to-play)
-7. [Multiplayer walkthrough](#multiplayer-walkthrough)
-8. [Playing on your LAN / Wi-Fi](#playing-on-your-lan--wi-fi)
-9. [Deploying a public link](#deploying-a-public-link)
-10. [Docker](#docker)
-11. [Configuration reference](#configuration-reference)
-12. [Game systems](#game-systems)
-13. [WebSocket protocol](#websocket-protocol)
-14. [SQLite, leaderboard & persistence](#sqlite-leaderboard--persistence)
-15. [Testing](#testing)
-16. [Troubleshooting](#troubleshooting)
-17. [Artwork, fonts & licensing](#artwork-fonts--licensing)
-18. [Known limits & ideas](#known-limits--ideas)
+6. [Android app (.apk)](#android-app-apk)
+7. [How to play](#how-to-play)
+8. [Multiplayer walkthrough](#multiplayer-walkthrough)
+9. [Playing on your LAN / Wi-Fi](#playing-on-your-lan--wi-fi)
+10. [Deploying a public link](#deploying-a-public-link)
+11. [Docker](#docker)
+12. [Configuration reference](#configuration-reference)
+13. [Game systems](#game-systems)
+14. [WebSocket protocol](#websocket-protocol)
+15. [SQLite, leaderboard & persistence](#sqlite-leaderboard--persistence)
+16. [Testing](#testing)
+17. [Troubleshooting](#troubleshooting)
+18. [Artwork, fonts & licensing](#artwork-fonts--licensing)
+19. [Known limits & ideas](#known-limits--ideas)
 
 ---
 
@@ -61,6 +62,7 @@ Six cars, three neon-lit circuits, nitro boosts, AI opponents for solo practice,
 - **Mouse-only driving** — a translucent **steering circle** sits at the bottom-centre of the race HUD on desktop. Hold the left mouse button on it: the car accelerates automatically, dragging ◀ ▶ steers, pushing ▲ up fires nitro and pulling ▼ down brakes/reverses. Release to coast. No keyboard needed; toggle it in **Settings → Driving**.
 - Keyboard: `W`/`↑` accelerate, `S`/`↓` brake / reverse, `A`/`←` and `D`/`→` steer, `Space` nitro, `Esc` leave race. A compact key-cap reminder (plus a mouse hint when the circle is enabled) shows during the 3-2-1 countdown.
 - **Native desktop window** — the packaged app (and `python main.py --desktop`) opens the game in its own WebView2 window through **pywebview**: no browser tabs, no address bar and no console window. If the WebView2 runtime is missing it falls back to an Edge/Chrome app window, then to the default browser.
+- **Android app (APK)** — a full-screen native Android app (WebView + embedded Python race server) that installs like any other app and plays completely offline: solo practice vs the 5 AI drivers, leaderboard, history and settings are stored on the phone.
 
 ### Engineering
 - **Server-authoritative simulation** — clients send only five booleans; the 60 Hz game loop owns positions, speed, nitro, collisions, checkpoints, laps and results.
@@ -139,7 +141,8 @@ velocity rush (car racing game)/
 │   ├── start.sh                # Container entrypoint (all / api / ui)
 │   ├── build_exe.ps1           # Rebuilds the Windows app (icon + PyInstaller)
 │   └── make_icon.py            # Generates assets/velocity-rush.ico with Pillow
-├── dist/VelocityRush/          # Built standalone app: VelocityRush.exe + _internal/ (gitignored, rebuildable)
+├── dist/VelocityRush/          # Built standalone Windows app: VelocityRush.exe + _internal/ (gitignored, rebuildable)
+├── dist/VelocityRush-1.0.0-android.apk   # Built Android app (gitignored, rebuildable with Gradle)
 ├── backend/
 │   ├── config.py               # Constants, env helpers, URL resolution, name sanitising, database_path()
 │   ├── main.py                 # FastAPI app: REST API, /ws endpoint, static mounts, / redirect
@@ -172,8 +175,19 @@ velocity rush (car racing game)/
 │       ├── js/audio.js         # Web Audio synth: engine, tyres, nitro, impacts, UI chimes
 │       ├── js/config.js        # Storage keys, defaults, formatting helpers
 │       └── js/streamlit.js     # postMessage bridge for Streamlit component mode
+├── android/                    # Android app (WebView + Chaquopy Python server) -> VelocityRush-1.0.0-android.apk
+│   ├── settings.gradle.kts, build.gradle.kts, gradle.properties
+│   ├── gradlew, gradlew.bat, gradle/wrapper/   # Gradle 9.3.1 wrapper
+│   └── app/
+│       ├── build.gradle.kts    # AGP 9 + Chaquopy 17.2 config, source staging, debug-key release signing
+│       └── src/main/
+│           ├── AndroidManifest.xml
+│           ├── java/.../MainActivity.java      # Splash, assets -> filesDir, Python.start + mobile_server, WebView, back handling
+│           ├── python/mobile_server.py         # Embedded stdlib-only HTTP + WebSocket race server (also tested on desktop)
+│           └── res/                            # strings, theme, launcher icons (mipmap-*/ic_launcher*.png)
 ├── assets/
 │   ├── logo.svg, favicon.svg   # Original vector brand assets
+│   ├── velocity-rush-256.png   # App icon source (also used for the Android launcher icons)
 │   └── velocity-rush.ico       # Windows app icon (generated by scripts/make_icon.py)
 ├── data/                       # SQLite database for local dev runs (gitignored, auto-created)
 └── tests/
@@ -182,7 +196,9 @@ velocity rush (car racing game)/
     ├── test_database.py        # Persistence, leaderboard aggregation, filters, stats
     ├── test_api.py             # REST endpoints, redirect, static assets, validation
     ├── test_launcher.py        # DB path resolution (dev/frozen), theme flags, CLI validation
-    └── test_multiplayer.py     # WebSocket lifecycle, reconnection, rematch, capacity, security
+    ├── test_multiplayer.py     # WebSocket lifecycle, reconnection, rematch, capacity, security
+    ├── test_mobile_server.py   # Embedded APK server: HTTP API, static files/traversal, WebSocket race, origin allow-list, port fallback
+    └── test_touch_layout.py    # HUD stacking order: touch pedals + mouse circle above the countdown overlay
 ```
 
 ---
@@ -315,7 +331,7 @@ Flags (all can be combined with `--host`, `--api-port`, `--ui-port`, `--no-brows
 powershell -ExecutionPolicy Bypass -File scripts\build_exe.ps1 -Clean
 ```
 
-Output: `dist\VelocityRush\VelocityRush.exe` plus `dist\VelocityRush\_internal\` (about 1–3 minutes on this machine; allow a few minutes on a slower laptop). `scripts\make_icon.py` regenerates `assets\velocity-rush.ico` with Pillow; `pip install -r requirements-dev.txt` is enough to run the 43 tests, `requirements-build.txt` adds PyInstaller and Pillow.
+Output: `dist\VelocityRush\VelocityRush.exe` plus `dist\VelocityRush\_internal\` (about 1–3 minutes on this machine; allow a few minutes on a slower laptop). `scripts\make_icon.py` regenerates `assets\velocity-rush.ico` with Pillow; `pip install -r requirements-dev.txt` is enough to run the 51 tests, `requirements-build.txt` adds PyInstaller and Pillow. The Android APK is built separately with Gradle — see [Android app (.apk)](#android-app-apk).
 
 How the frozen build finds things:
 
@@ -324,6 +340,66 @@ How the frozen build finds things:
 - The API worker is pinned to `loop=asyncio`, `http=h11`, `ws=websockets-sansio` (the same WebSocket implementation uvicorn's `auto` chooses in dev) and the spec collects uvicorn/websockets submodules and Streamlit's dynamic imports.
 - The desktop window stack is bundled by `VelocityRush.spec`: `webview` + its `webview/lib` WebView2 interop DLLs and `WebView2Loader` runtimes (via pywebview's PyInstaller hook), `clr`/`pythonnet` (`Python.Runtime.dll` via `hook-clr`), `clr_loader` (`.NET Framework` loader DLLs via `hook-clr_loader`), `cffi`/`pycparser`, `proxy_tools` and `bottle`. `EXE(..., console=False)` makes it a windowed app; the launcher detects the missing stdio streams and redirects output to the log file, and passes the same log handle to its child workers.
 - `--web --no-browser` (or `--no-browser` on a frozen build) runs the services without any window — handy for scripts, LAN hosting or automated tests. Under `--no-browser`, the API-only default in desktop mode means no Streamlit; add `--web` to start both.
+
+---
+
+## Android app (.apk)
+
+`dist\VelocityRush-1.0.0-android.apk` (38.4 MB, SHA-256 `0566378fc261b1b257aaa83c135098cd2f42bf172ab5a96091a826a7c63369cb`) is a **complete Android app**: no browser, no Python install and no internet connection needed. Everything — the 3D/2D game client, a Python race server (standard library only, running on the phone through Chaquopy), the physics/AI engine and the SQLite database — is embedded in the APK.
+
+> **Download without building:** grab `VelocityRush-*-android.apk` from the [Releases page](https://github.com/vrishteacreates/Velocity-Rush/releases/latest).
+
+### Install it
+
+1. Copy `VelocityRush-1.0.0-android.apk` to the phone (or download it directly on the phone).
+2. Tap it. The first time, Android asks permission to install from this source — allow **Install unknown apps** for the file manager / browser, then tap **Install**. Google Play Protect may show *"unsafe app blocked"* for apps installed outside the Play Store: tap **More details → Install anyway** (the APK is signed with a debug key, not a Play Store key).
+3. Launch **Velocity Rush** from the app drawer. The splash screen shows `VELOCITY RUSH` / `STARTING RACE SERVER...` for a moment while the embedded server boots, then the game opens.
+
+Requirements: **Android 7.0+ (API 24+)**, ~40 MB storage; native runtimes for **arm64-v8a** (most phones) and **x86_64** (emulators / x86 tablets). Verified on an Android 17 (API 37) x86_64 emulator.
+
+### What works on the phone
+
+| Feature | On-device behaviour |
+| --- | --- |
+| Solo practice | **Full offline play** — practice vs the 5 AI drivers on all 3 tracks, 1–5 laps, with the on-screen touch pedals (steering ◀ ▶, GAS, BRK, N2O), the 3D renderer with automatic 2D fallback, and synthesised sound. |
+| Controls | Touch pedals (multi-touch). Press and hold `GAS` during the 3-2-1 countdown and the car launches the instant it says GO. The mouse steering circle is hidden on phones. |
+| Leaderboard, history, stats | Stored in a private SQLite database on the phone (`/data/user/0/com.vrishteacreates.velocityrush/files/velocity_rush.db`) and shown in the Leaderboard tab. |
+| Settings & profile | Driver name, car, colour, track, laps, graphics quality, sound and volume are remembered on the device. |
+| Multiplayer | The lobby screens are present, but **racing other phones needs a shared server**: the embedded server only listens on `127.0.0.1` on the device, so a room created on the phone is visible only on that phone. For cross-device play, host the server (see [Deploying a public link](#deploying-a-public-link)) and open it in the phone's browser — solo practice in the APK is fully offline. |
+| Portrait & full screen | The app is locked to portrait, runs edge-to-edge full screen with the status bar hidden and keeps the screen awake while playing. |
+| Back button | **Back** navigates back a step or asks *"Leave Velocity Rush?"* — confirming closes the app and stops the embedded server. |
+
+**How it works:** `MainActivity` (Java) shows the splash, copies the bundled web client from the APK assets to app storage, starts the embedded Python server (`mobile_server.py`, Chaquopy 17.2 / Python 3.12 — a dependency-free HTTP + RFC 6455 WebSocket server that reuses `backend/config.py`, `database/db.py`, `game_engine/` and `multiplayer/manager.py`) on a fixed local port, then points a full-screen `WebView` at `http://127.0.0.1:<port>/game/`. The game talks to that server exactly as it talks to FastAPI: REST for config/leaderboard/history and a WebSocket for the race. No FastAPI, uvicorn, pydantic or pip packages are shipped; the runtime is just the Android framework, Python's standard library and the shared game code.
+
+### Build it yourself
+
+Prerequisites: **Android Studio** (Android SDK Platform 36 and Build-Tools 36, plus an emulator or a phone with USB debugging) with its bundled JDK, **Python 3.12** (Chaquopy reads the interpreter from the project's `.venv`), and the Gradle wrapper committed in `android\`.
+
+```powershell
+# 1. Desktop sanity check of the embedded server + shared tests (51 tests)
+.\.venv\Scripts\python.exe -m pytest
+
+# 2. Build the APK (release is signed with the debug key so it installs directly)
+cd android
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"   # Android Studio's bundled JDK
+.\gradlew.bat :app:assembleRelease --console=plain
+# -> android\app\build\outputs\apk\release\app-release.apk
+
+# 3. Install on a connected phone or emulator
+adb install -r app\build\outputs\apk\release\app-release.apk
+```
+
+Copy `app\build\outputs\apk\release\app-release.apk` to `dist\VelocityRush-1.0.0-android.apk` to match the published file.
+
+What the build does (`android/app/build.gradle.kts`):
+
+- `syncPythonSources` stages only the stdlib-only modules the phone needs (`backend/__init__.py` + `config.py`, `database/*.py`, `game_engine/*.py`, `multiplayer/*.py`) into `android/app/build/generated/vrPython/<package>/`; `mobile_server.py` lives in `android/app/src/main/python/`. Chaquopy compiles them into the APK's Python runtime for each ABI (arm64-v8a, x86_64).
+- `assets.directories.add("../../frontend/game")` bundles the SPA as the APK asset root; `MainActivity.copyAssetTree` copies it to app storage at launch.
+- `minSdk 24`, `targetSdk 34`, `compileSdk 36`, AGP 9.0.1, Gradle 9.3.1, Chaquopy 17.2.0.
+- Release signing: `signingConfig = signingConfigs.getByName("debug")` — the release APK is signed with the standard debug key so it installs on any phone without a keystore. For Play Store distribution, replace it with your own release keystore.
+- Launcher icons: `res/mipmap-{mdpi..xxxhdpi}/ic_launcher*.png`, generated from `assets/velocity-rush-256.png`.
+
+> Building on another machine: install Android Studio with SDK 36, point `JAVA_HOME` at its `jbr` folder (or set `org.gradle.java.home` in `android/gradle.properties`), and make sure `py -3.12` (or the project's `.venv`) is available for Chaquopy. `android/local.properties` (the SDK path) is machine-specific and gitignored.
 
 ---
 
@@ -616,7 +692,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-43 tests, ~6 seconds, no network or browser required (`pytest.ini` limits discovery to `tests/`):
+51 tests, ~10 seconds, no network or browser required (`pytest.ini` limits discovery to `tests/`):
 
 | File | Coverage |
 | --- | --- |
@@ -625,10 +701,14 @@ pytest
 | `tests/test_api.py` | `/api/health` and `/health`; `/api/config` catalogs and limits; `VELOCITY_PUBLIC_GAME_URL` vs forwarded headers; `/` → `/game/` redirect preserving query strings; static client/assets content types, cache headers and 404s; leaderboard/history endpoints and 422/404 validation. |
 | `tests/test_launcher.py` | Default database path in dev vs frozen builds, `VELOCITY_DB_PATH` override precedence, `Database()` picking up the configured default, frozen Streamlit theme flags matching `.streamlit/config.toml`, `--api-only` + `--ui-only` rejection, `--desktop`/`--web` mode resolution (dev → web, frozen → desktop), `--desktop` + `--web` and `--desktop` + `--ui-only` rejection, worker flag parsing, `%LOCALAPPDATA%\VelocityRush` user-data folder, windowed-build log redirection, service-liveness and window watchdog helpers. |
 | `tests/test_multiplayer.py` | Full WebSocket lifecycle against the real app and `RoomManager`: room creation, error codes (`need_players`, `room_not_found`, `name_taken`, `not_in_room`, `host_only`, `not_ready`, `race_in_progress`), config sync, readiness, countdown → racing, snapshot shape, inputs moving the car, spoofed fields ignored, disconnect + token resume mid-race, finish window, single persisted race, results payload, rematch, return-to-lobby, host migration; solo practice with bots and Race Again; lobby reconnect, kick and host transfer; 8-human capacity, sanitisation, malformed frames and ping/pong. |
+| `tests/test_mobile_server.py` | The embedded APK server imported from `android/app/src/main/python/mobile_server.py` (the exact file Chaquopy packages): `/api/health`, `/api/config`, static `/game/*` with path-traversal protection and `/` → `/game/` redirect, a full WebSocket solo race with bots against the real `RoomManager` + SQLite, WebSocket origin allow-list, and the threaded `start()` facade with port fallback. |
+| `tests/test_touch_layout.py` | CSS regression: `.touch-controls` and `.mouse-pad` must stack above the countdown overlay (so pedals can be held during 3-2-1) and the pedals must be hidden when the results screen is open. |
 
 The WebSocket tests run in real time with shortened countdown/finish windows (`tests/conftest.py`) and complete decisive laps by placing the authoritative car just before the finish line, letting the real server physics and checkpoint code do the rest.
 
-**Browser & packaged-app verification:** during development the full flows were exercised with Playwright driving system Chrome and the app's own pywebview/WebView2 desktop window (CDP attached, D3D11): the 3D renderer and 3D hero on all three tracks and in 390×844 portrait touch mode (~45–55 FPS headless with zero console errors), the forced 2D fallback with WebGL disabled, solo practice to the results screen and Race Again, a complete solo race driven **only with the mouse steering circle** (hold + drag steering, nitro push-up, brake pull-down, results screen), the Settings toggle and its persistence, two independent browser sessions creating/joining/inviting/racing/reloading/rematching, Streamlit sidebar profile edits propagating into the live embedded game and forwarding `?room=CODE`. The rebuilt windowed `VelocityRush.exe` was verified end-to-end as well: native window launch with the game, the mouse-only solo race inside the WebView2 window, Streamlit `--web` dashboard + embedded 3D game, a 2-player multiplayer race via invite link, DB persistence under `%LOCALAPPDATA%`, logs in `%LOCALAPPDATA%\VelocityRush\logs`, graceful window-close shutdown of the worker processes and the Edge/Chrome app-window fallback. Those browser harnesses are not part of the repository; the pytest suite above is the shipped regression net.
+**Browser & packaged-app verification:** during development the full flows were exercised with Playwright driving system Chrome and the app's own pywebview/WebView2 desktop window (CDP attached, D3D11): the 3D renderer and 3D hero on all three tracks and in 390×844 portrait touch mode (~45–55 FPS headless with zero console errors), the forced 2D fallback with WebGL disabled, solo practice to the results screen and Race Again, a complete solo race driven **only with the mouse steering circle** (hold + drag steering, nitro push-up, brake pull-down, results screen), the Settings toggle and its persistence, two independent browser sessions creating/joining/inviting/racing/reloading/rematching, Streamlit sidebar profile edits propagating into the live embedded game and forwarding `?room=CODE`. The rebuilt windowed `VelocityRush.exe` was verified end-to-end as well: native window launch with the game, the mouse-only solo race inside the WebView2 window, Streamlit `--web` dashboard + embedded 3D game, a 2-player multiplayer race via invite link, DB persistence under `%LOCALAPPDATA%`, logs in `%LOCALAPPDATA%\VelocityRush\logs`, graceful window-close shutdown of the worker processes and the Edge/Chrome app-window fallback.
+
+**Android APK verification:** the signed release APK was installed on an Android 17 (API 37) x86_64 emulator and driven through its real WebView (DevTools attached to the app's WebView, `(wv)` WebView UA, 411×914 CSS viewport, ANGLE/WebGL 3D renderer active). A real OS touch on **PRACTICE VS AI** started a 1-lap Neon Harbor solo race; a real finger **pressed and held GAS during the 3-2-1 countdown** (`phase: countdown`, `touch.up: true`, pedal highlighted) and the car launched at GO (149 km/h within ~0.5 s); the race was driven to a classified finish (P6, `RACE COMPLETE`, 6 result rows) using only the on-screen touch buttons; the embedded server returned the saved race from `/api/leaderboard`, `/api/history` and `/api/health`; a real touch on **BACK TO HOME** returned to the home screen; the touch pedals were hidden on results; zero console errors. While testing this flow a real bug was found and fixed: the touch pedals sat below the countdown overlay (`z-index`), which made them unclickable for the first 3 seconds of every phone race — `.touch-controls` now stacks above the countdown overlay (locked in by `tests/test_touch_layout.py`). The browser/emulator harnesses are not part of the repository; the pytest suite above is the shipped regression net.
 
 ---
 
@@ -653,16 +733,20 @@ The WebSocket tests run in real time with shortened countdown/finish windows (`t
 | Desktop window does not open / *Native window unavailable* | The app needs the **Microsoft Edge WebView2 Runtime** (preinstalled on Windows 11; install the Evergreen Bootstrapper on older Windows 10 PCs). Until then the launcher opens an Edge/Chrome `--app` window, or your default browser if neither browser is installed. Set `VELOCITY_NO_WEBVIEW=1` to force that fallback; details are in `%LOCALAPPDATA%\VelocityRush\logs\velocity-rush.log`. |
 | Mouse steering circle is missing | It only appears on desktop/laptop screens during a race (not on touch devices, the lobby, or the results screen). Enable **Settings → Driving → Mouse steering circle**; `Esc`/leaving the race and returning also refreshes it. Keyboard controls keep working regardless. |
 | 3D view does not appear | The renderer needs WebGL. If WebGL is blocked or unavailable (old GPU, remote desktop, hardened browser) the game automatically uses the 2D renderer — everything still plays. Enable hardware acceleration / update GPU drivers to get 3D. |
+| **Android APK** — *"App not installed"* / Play Protect warns about an unsafe app | The APK is signed with a debug key because it is distributed outside the Play Store: allow **Install unknown apps** for the app you are installing from and choose **More details → Install anyway**. It needs Android 7.0+ and an arm64-v8a or x86_64 device. |
+| **Android APK** — stuck on `STARTING RACE SERVER...` or a blank screen | The first start can take a few seconds while the embedded Python runtime boots. If it persists, close the app from Recents (or **Back → Leave**) and relaunch; with USB debugging on, `adb logcat -s VelocityRush VelocityRushWeb` shows the native and WebView logs. |
+| **Android APK** — multiplayer room not visible on another phone | Expected: the APK's server only listens on `127.0.0.1` inside the phone, so rooms are device-local. Solo practice is fully offline; for cross-device multiplayer use a hosted server in the browser (see [Deploying a public link](#deploying-a-public-link)). |
+| **Android APK** — where are my leaderboard times? | In the app's private storage on the phone (`/data/user/0/com.vrishteacreates.velocityrush/files/velocity_rush.db`). Clearing the app's data or uninstalling resets the leaderboard. |
 
 ---
 
 ## Artwork, fonts & licensing
 
-- **Artwork** — every car, track, backdrop, effect, app icon (`assets/velocity-rush.ico`, generated by `scripts/make_icon.py`), the logo (`assets/logo.svg`) and favicon (`assets/favicon.svg`) are original procedural vector/Canvas/3D/SVG/CSS work created for this project. No third-party sprite or image assets are bundled.
+- **Artwork** — every car, track, backdrop, effect, app icon (`assets/velocity-rush.ico`, generated by `scripts/make_icon.py`; the Android launcher icons are generated from `assets/velocity-rush-256.png`), the logo (`assets/logo.svg`) and favicon (`assets/favicon.svg`) are original procedural vector/Canvas/3D/SVG/CSS work created for this project. No third-party sprite or image assets are bundled.
 - **Audio** — all sound effects are synthesised at runtime with the Web Audio API; no audio files are shipped.
 - **Fonts** — `Orbitron` and `Rajdhani` are loaded from Google Fonts in `frontend/game/index.html` under the **SIL Open Font License 1.1**; the UI falls back to system sans-serif when offline.
 - **3D engine** — [Three.js](https://threejs.org/) r128, vendored locally as `frontend/game/vendor/three.min.js` (MIT License, © 2010–2021 three.js authors) so the 3D renderer and hero work offline with no CDN. The vendored file is unmodified.
-- **Code** — written for this project; third-party runtime dependencies (FastAPI, uvicorn, websockets, Streamlit, pywebview, pythonnet, clr-loader, Bottle, proxy_tools, cffi) are used under their respective open-source licences (MIT / BSD / Apache 2.0). The packaged `.exe` bundles those dependencies plus Three.js and the Microsoft WebView2 SDK interop DLLs under their original licences (WebView2 SDK: BSD-style Microsoft licence; the WebView2 Runtime itself is a separate Microsoft component installed on the machine, not redistributed here).
+- **Code** — written for this project; third-party runtime dependencies (FastAPI, uvicorn, websockets, Streamlit, pywebview, pythonnet, clr-loader, Bottle, proxy_tools, cffi) are used under their respective open-source licences (MIT / BSD / Apache 2.0). The packaged `.exe` bundles those dependencies plus Three.js and the Microsoft WebView2 SDK interop DLLs under their original licences (WebView2 SDK: BSD-style Microsoft licence; the WebView2 Runtime itself is a separate Microsoft component installed on the machine, not redistributed here). The Android APK bundles Chaquopy (MIT) with the CPython runtime (PSF licence), AndroidX (Apache 2.0) and the same Three.js file; everything else in the APK is this project's own code or the Android framework.
 
 ---
 
@@ -673,4 +757,5 @@ The WebSocket tests run in real time with shortened countdown/finish windows (`t
 - AI bots use the same physics as humans but do not currently make pit-style mistakes or block defensively.
 - The 3D circuit ground is the pre-rendered circuit artwork mapped onto a plane (not a hand-modelled mesh track); barriers, gantry, cars, stars and effects are real 3D geometry.
 - The Windows `.exe` is an unsigned PyInstaller one-folder windowed build with a native WebView2 window (about 220 MB unpacked); there is no auto-updater, MSI installer or bundled WebView2 runtime (the Edge/Chrome app window and default browser are fallbacks when WebView2 is absent). On non-Windows systems `--desktop` uses pywebview's own GTK/Qt backend if installed, otherwise an app window or the default browser.
+- The Android APK (about 38 MB) is a debug-key-signed release build distributed outside the Play Store, with arm64-v8a + x86_64 runtimes only. Its embedded server is device-local, so the APK offers offline solo practice, leaderboard and history; cross-device multiplayer needs a hosted server in the browser. It is locked to portrait and not listed on Google Play.
 - Possible extensions: ghost replays from recorded snapshots, tournament brackets, daily track rotation, Redis/Postgres persistence for hosted deployments, a signed one-file installer.

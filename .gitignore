@@ -35,3 +35,13 @@ screenshots/
 # Packaged Windows app (PyInstaller) — rebuild with scripts/build_exe.ps1
 build/
 dist/
+
+# Android app (Gradle / AGP) — rebuild with android\gradlew.bat :app:assembleRelease
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/captures/
+*.apk
+*.aab
+*.keystore
+*.jks
