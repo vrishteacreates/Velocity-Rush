@@ -194,7 +194,7 @@ def create_app(database: Database | None = None, manager: RoomManager | None = N
                 await websocket.close(code=1008)
                 return
         await websocket.accept()
-        base_url = public_game_url(websocket.headers, websocket.url.scheme)
+        base_url = public_game_url(websocket.headers, websocket.url.scheme, prefer_lan=True)
         conn = await room_manager.connect(websocket, token, base_url)
         try:
             while True:

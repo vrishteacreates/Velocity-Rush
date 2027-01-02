@@ -3,6 +3,7 @@
 import {
   carById,
   colorById,
+  extractRoomCode,
   hexToRgb,
   isTouchDevice,
   rgba,
@@ -76,6 +77,7 @@ export class UI {
       roomRole: $("room-role-label"),
       copyCodeBtn: $("copy-code-btn"),
       inviteInput: $("invite-link-input"),
+      inviteLink: $("invite-link"),
       copyInviteBtn: $("copy-invite-btn"),
       shareInviteBtn: $("share-invite-btn"),
       trackSelect: $("lobby-track-select"),
@@ -194,6 +196,23 @@ export class UI {
     this.el.reconnectBtn.addEventListener("click", () => this.app.reconnect());
     this.el.resetDataBtn.addEventListener("click", () => this.app.confirmResetData());
     this.el.bootRetry.addEventListener("click", () => this.app.retryBoot());
+    if (this.el.inviteLink) {
+      this.el.inviteLink.addEventListener("click", (e) => {
+        const href = this.el.inviteLink.getAttribute("href") || "";
+        if (!href || href === "#") {
+          e.preventDefault();
+          return;
+        }
+        this.audio.click();
+        // Clicking your own invite link inside the room would reload the game on
+        // the LAN origin, losing this tab's session token and leaving a ghost
+        // seat behind. Guests open the link from outside; hosts share/copy it.
+        if (this.app.room && this.app.room.code) {
+          e.preventDefault();
+          this.toast("info", "You're already in this room — copy or share the link to invite friends.");
+        }
+      });
+    }
 
     // Desktop shell (pywebview) bridge: expose a Quit button once the API is injected.
     const showDesktopQuit = () => {
@@ -250,11 +269,11 @@ export class UI {
       return;
     }
     if (target.id === "copy-invite-btn") {
-      this._copy(this.el.inviteInput.value || "", "Invite link copied");
+      this._copy(this.el.inviteInput.value || this.el.inviteLink?.getAttribute("href") || "", "Invite link copied");
       return;
     }
     if (target.id === "share-invite-btn") {
-      const url = this.el.inviteInput.value;
+      const url = this.el.inviteInput.value || this.el.inviteLink?.getAttribute("href") || "";
       if (url && navigator.share) {
         this.audio.click();
         navigator
@@ -350,7 +369,7 @@ export class UI {
     else if (t === this.el.setShake) app.saveSettings({ shake: t.checked });
     else if (t === this.el.setParticles) app.saveSettings({ particles: t.checked });
     else if (t === this.el.joinCodeInput) {
-      t.value = t.value.replace(/[^A-Z0-9]/g, "").slice(0, 6);
+      t.value = extractRoomCode(t.value);
     }
   }
 
@@ -362,12 +381,18 @@ export class UI {
     } else if (t.id === "garage-name-input") {
       app.onNameInput(t.value, "garage");
     } else if (t === this.el.joinCodeInput) {
+      const raw = t.value;
+      const linkLike = /[?&#]room=/i.test(raw) || /^[a-z][a-z0-9+.-]*:\/\//i.test(raw.trim());
       const pos = t.selectionStart;
-      t.value = t.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-      try {
-        t.setSelectionRange(pos, pos);
-      } catch (_) {
-        /* ignore */
+      t.value = linkLike
+        ? extractRoomCode(raw)
+        : raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+      if (!linkLike) {
+        try {
+          t.setSelectionRange(Math.min(pos, t.value.length), Math.min(pos, t.value.length));
+        } catch (_) {
+          /* ignore */
+        }
       }
     }
   }
@@ -662,6 +687,10 @@ export class UI {
     this.el.lobbyRoom.classList.add("hidden");
     this.el.navRoomDot.classList.add("hidden");
     this.el.inviteInput.value = "";
+    if (this.el.inviteLink) {
+      this.el.inviteLink.setAttribute("href", "#");
+      this.el.inviteLink.textContent = "";
+    }
     this.clearLoading();
     if (this.app.inviteCode) this.showInvite(this.app.inviteCode);
     else this.hideInvite();
@@ -702,6 +731,11 @@ export class UI {
     const fallbackLink = `${window.location.origin}${window.location.pathname}?room=${room.code}`;
     const link = room.invite_link || fallbackLink;
     if (this.el.inviteInput.value !== link) this.el.inviteInput.value = link;
+    if (this.el.inviteLink) {
+      if (this.el.inviteLink.getAttribute("href") !== link) this.el.inviteLink.setAttribute("href", link);
+      if (this.el.inviteLink.textContent !== link) this.el.inviteLink.textContent = link;
+      this.el.inviteLink.title = `Open the invite link for room ${room.code}`;
+    }
 
     if (this.el.trackSelect.value !== room.track_id) this.el.trackSelect.value = room.track_id;
     if (this.el.lapsSelect.value !== String(room.laps)) this.el.lapsSelect.value = String(room.laps);

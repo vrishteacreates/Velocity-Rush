@@ -45,8 +45,10 @@ import java.io.OutputStream;
  * <p>The activity is a thin native shell around the real game: it copies the web
  * client out of the APK assets, starts the embedded Python race server (the same
  * engine, SQLite database and {@code RoomManager} as the desktop app, served by
- * {@code mobile_server.py} through Chaquopy) on 127.0.0.1 and shows the game in a
- * full-screen hardware-accelerated WebView. Everything runs offline on the phone.
+ * {@code mobile_server.py} through Chaquopy) and shows the game in a full-screen
+ * hardware-accelerated WebView. The WebView uses 127.0.0.1; the server also
+ * listens on the Wi-Fi interface so invite links shared with friends on the same
+ * network open on their device and join the room.
  */
 public class MainActivity extends Activity {
     private static final String TAG = "VelocityRush";
@@ -64,6 +66,7 @@ public class MainActivity extends Activity {
     private TextView splashStatus;
     private AlertDialog exitDialog;
     private volatile boolean pageLoaded = false;
+    private volatile int serverPort = PREFERRED_PORT;
     private boolean destroyed = false;
 
     @Override
@@ -135,8 +138,13 @@ public class MainActivity extends Activity {
                 Uri uri = request != null ? request.getUrl() : null;
                 if (uri == null) return false;
                 String host = uri.getHost();
-                if ("http".equals(uri.getScheme()) && GAME_HOST.equals(host)) return false;
-                // The game itself has no external links, but never trap a stray tap.
+                // Keep the embedded server (loopback or its LAN invite link)
+                // inside the WebView so clicking the invite link opens the game
+                // and joins the room right here.
+                boolean ownServer = "http".equals(uri.getScheme())
+                        && (GAME_HOST.equals(host) || (serverPort > 0 && uri.getPort() == serverPort));
+                if (ownServer) return false;
+                // Any other link opens in the browser instead of being trapped.
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                 } catch (ActivityNotFoundException ignored) {
@@ -266,6 +274,7 @@ public class MainActivity extends Activity {
                         webRoot.getAbsolutePath(),
                         getFilesDir().getAbsolutePath(),
                         PREFERRED_PORT).toInt();
+                serverPort = port;
                 Log.i(TAG, "Embedded server ready on port " + port + " (web root " + gameDir + ")");
 
                 runOnUiThread(() -> {

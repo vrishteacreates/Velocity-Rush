@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- The embedded game server listens on 127.0.0.1 only; the permission also lets a
-         developer point the client at a remote Velocity Rush server if they choose to. -->
+    <!-- The embedded game server listens on localhost for the WebView and on the
+         Wi-Fi interface so invite links work for friends on the same network. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application

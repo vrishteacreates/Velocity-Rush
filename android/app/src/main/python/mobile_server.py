@@ -9,12 +9,15 @@ packages while the desktop / web builds keep using FastAPI.
 
 Desktop usage (handy for testing)::
 
-    python mobile_server.py --host 127.0.0.1 --port 8000 --web-root frontend
+    python mobile_server.py --host 0.0.0.0 --port 8000 --web-root frontend
 
 On Android::
 
     from mobile_server import start, stop
     port = start(web_root, home_dir)   # starts a daemon thread, returns port
+
+The server listens on all interfaces so phones/laptops on the same Wi-Fi can
+join a room hosted on the device through its LAN invite link.
 """
 
 from __future__ import annotations
@@ -613,7 +616,7 @@ class MobileServer:
 
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(target).query)
         token = ((query.get("token") or [""])[0] or "").strip()[:128]
-        base_url = public_game_url(headers, "http")
+        base_url = public_game_url(headers, "http", prefer_lan=True)
         ws = WebSocketConnection(reader, writer)
         conn = await self.app.manager.connect(ws, token, base_url)
         try:
@@ -656,7 +659,9 @@ def start(web_root: str, home: str, port: int = DEFAULT_PORT) -> int:
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
             stop_event = asyncio.Event()
-            server = MobileServer(web_root, os.path.join(home, "velocity_rush.db"), "127.0.0.1", port)
+            # Bind all interfaces: the WebView still uses 127.0.0.1, while
+            # friends on the same Wi-Fi can open the invite link (LAN IP:port).
+            server = MobileServer(web_root, os.path.join(home, "velocity_rush.db"), "0.0.0.0", port)
 
             async def main() -> None:
                 await server.start()

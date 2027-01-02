@@ -6,9 +6,11 @@ import {
   clamp,
   colorById,
   ensurePlayerName,
+  extractRoomCode,
   loadProfile,
   loadSettings,
   normalizeHttpBase,
+  normalizeRoomCode,
   randomDriverName,
   sanitizeName,
   saveProfile as persistProfile,
@@ -23,13 +25,6 @@ import { UI } from "./ui.js";
 import { initStreamlitBridge } from "./streamlit.js";
 
 const $ = (id) => document.getElementById(id);
-
-function normalizeRoomCode(raw) {
-  return String(raw || "")
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "")
-    .slice(0, 6);
-}
 
 async function fetchWithTimeout(url, timeoutMs) {
   const ctrl = new AbortController();
@@ -688,7 +683,7 @@ class App {
 
   joinRoom(rawCode, { auto = false } = {}) {
     if (this._guardOnline()) return;
-    const code = normalizeRoomCode(rawCode);
+    const code = extractRoomCode(rawCode);
     if (code.length !== 6) {
       this.ui?.toast("warning", "Enter the 6-character room code from your invite.");
       return;

@@ -251,6 +251,9 @@ a { color: var(--blue); }
 .select-input option { background: #0c1224; color: #eef4ff; }
 .code-input { font-family: var(--font-display); font-size: 22px; font-weight: 800; letter-spacing: 0.32em; text-transform: uppercase; text-align: center; padding-left: 20px; }
 .invite-input { font-size: 13.5px; color: #bfd4ff; }
+/* Invite link is a real clickable hyperlink: click it to open the game and join the room. */
+.invite-link { display: flex; align-items: center; color: #7fe9ff; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.invite-link:hover, .invite-link:focus-visible { color: #ffffff; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(39, 230, 255, 0.12); text-decoration-thickness: 2px; }
 
 /* ==========================================================================
    Home
@@ -371,7 +374,7 @@ kbd { display: inline-grid; place-items: center; min-width: 21px; height: 21px; 
 .mini-btn:hover { background: rgba(39, 230, 255, 0.18); color: #fff; }
 .invite-block { flex: 1 1 320px; min-width: 260px; max-width: 650px; }
 .invite-row { display: flex; gap: 8px; }
-.invite-row .invite-input { flex: 1; min-width: 0; }
+.invite-row .invite-input { flex: 1 1 0; min-width: 0; width: auto; }
 .lobby-config { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; padding: 16px 0 14px; border-bottom: 1px solid rgba(120, 160, 255, 0.12); }
 .config-item { flex: 0 1 230px; min-width: 170px; }
 .config-item.narrow { flex: 0 0 92px; min-width: 80px; }

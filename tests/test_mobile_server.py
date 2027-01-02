@@ -234,6 +234,49 @@ def test_threaded_start_stop_facade(tmp_path):
         mobile_server.stop()
 
 
+def test_mobile_room_invite_link_uses_lan_address(tmp_path, monkeypatch):
+    """The APK's invite link must be reachable from other devices on the Wi-Fi."""
+    from backend import config as cfg
+
+    monkeypatch.delenv("VELOCITY_PUBLIC_GAME_URL", raising=False)
+    monkeypatch.delenv("VELOCITY_LAN_INVITES", raising=False)
+    monkeypatch.setattr(cfg, "lan_ipv4", lambda: "192.168.50.7")
+
+    async def scenario():
+        # The Android facade binds 0.0.0.0 so LAN devices can reach the server.
+        source = (ROOT / "android" / "app" / "src" / "main" / "python" / "mobile_server.py").read_text(encoding="utf-8")
+        assert 'MobileServer(web_root, os.path.join(home, "velocity_rush.db"), "0.0.0.0", port)' in source
+        server = MobileServer(WEB_ROOT, tmp_path / "lan.db", host="0.0.0.0", port=0)
+        port = await server.start()
+        try:
+            async with ws_connect(f"ws://127.0.0.1:{port}/ws") as ws:
+                welcome = json.loads(await asyncio.wait_for(ws.recv(), timeout=5))
+                assert welcome["t"] == "welcome"
+                await ws.send(json.dumps({
+                    "type": "create_room", "name": "PhoneHost", "car_id": "vortex-gt", "color": "cryo",
+                }))
+                room_msg = None
+                for _ in range(20):
+                    msg = json.loads(await asyncio.wait_for(ws.recv(), timeout=5))
+                    if msg.get("t") == "room_state":
+                        room_msg = msg
+                        break
+                assert room_msg is not None
+                code = room_msg["room"]["code"]
+                link = room_msg["room"]["invite_link"]
+                assert link == f"http://192.168.50.7:{port}/?room={code}"
+
+                # Clicking the invite link (root URL redirects to /game/?room=CODE).
+                status, headers, _ = await _http(
+                    port, f"GET /?room={code} HTTP/1.1\r\nHost: 192.168.50.7:{port}\r\n\r\n".encode()
+                )
+                assert status == 307 and headers["location"] == f"/game/?room={code}"
+        finally:
+            await server.stop()
+
+    asyncio.run(scenario())
+
+
 def test_port_fallback_when_preferred_port_is_busy(tmp_path):
     blocker = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     blocker.bind(("127.0.0.1", 0))

@@ -33,6 +33,22 @@ export const INPUT_SEND_INTERVAL_MS = 33;
 /** Client ping cadence. */
 export const PING_INTERVAL_MS = 2000;
 
+export function normalizeRoomCode(raw) {
+  return String(raw || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 6);
+}
+
+/** Accepts a bare room code or a pasted invite link (`...?room=CODE`). */
+export function extractRoomCode(raw) {
+  const text = String(raw ?? "").trim();
+  const match = text.match(/[?&#]room=([A-Za-z0-9]{1,12})/i);
+  if (match) return normalizeRoomCode(match[1]);
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text) || text.includes("/")) return "";
+  return normalizeRoomCode(text);
+}
+
 export function readJSON(key, fallback) {
   try {
     const raw = localStorage.getItem(key);

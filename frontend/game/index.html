@@ -184,7 +184,7 @@
               <canvas class="entry-car-canvas" id="join-car-canvas" width="160" height="92"></canvas>
               <div class="join-fields">
                 <label class="field-label" for="join-code-input">ROOM CODE</label>
-                <input class="text-input code-input" id="join-code-input" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" />
+                <input class="text-input code-input" id="join-code-input" type="text" maxlength="300" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" />
                 <div class="entry-loadout" id="join-loadout">Racing as <b id="join-driver-name">Racer</b></div>
               </div>
             </div>
@@ -206,9 +206,10 @@
               <span class="room-role" id="room-role-label">HOST</span>
             </div>
             <div class="invite-block">
-              <span class="field-label">INVITE LINK</span>
+              <span class="field-label">INVITE LINK — CLICK TO OPEN</span>
               <div class="invite-row">
-                <input class="text-input invite-input" id="invite-link-input" type="text" readonly aria-label="Invite link" />
+                <a class="text-input invite-input invite-link" id="invite-link" href="#" rel="noopener" title="Open the invite link" aria-label="Invite link — click to open the game and join this room"></a>
+                <input id="invite-link-input" type="hidden" />
                 <button type="button" class="btn btn-blue btn-sm" id="copy-invite-btn">COPY LINK</button>
                 <button type="button" class="btn btn-ghost btn-sm hidden" id="share-invite-btn">SHARE</button>
               </div>
